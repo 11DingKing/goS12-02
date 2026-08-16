@@ -51,9 +51,15 @@ func (p *SparePart) BelowSafetyLine() bool {
 const ReplenishmentBuffer = 10
 
 // ShortfallQuantity returns the quantity that has to be ordered to bring the
-// part back up to its safety line plus the standard buffer.
+// part back up to its safety line plus the standard buffer:
+// safety_line - stock + buffer.  The result is always strictly positive so a
+// replenishment order never carries a zero or negative quantity.
 func (p *SparePart) ShortfallQuantity() int {
-	return p.Stock - p.SafetyLine + ReplenishmentBuffer
+	q := p.SafetyLine - p.Stock + ReplenishmentBuffer
+	if q < 1 {
+		q = 1
+	}
+	return q
 }
 
 // ReplenishmentStatus tracks the state of a restock request.
